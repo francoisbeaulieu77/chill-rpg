@@ -1,0 +1,15 @@
+{
+  "name": "rpg-le-creancier-au-seuil-3d",
+  "private": true,
+  "scripts": {
+    "build": "esbuild game.js --bundle --format=iife --loader:.png=dataurl --outfile=game.bundle.js",
+    "test": "npm run build && node tests/maps-audit.cjs && node tests/scenario-smoke.cjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1"
+  }
+}

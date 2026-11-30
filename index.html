@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Sac de sept heures — Le Créancier au seuil 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101518;color:#ede0c6;font:16px/1.5 system-ui}
+main{max-width:1250px;margin:auto;padding:10px clamp(10px,2vw,24px)}
+#stage{width:100%;height:clamp(300px,76dvh,900px);display:block;border:1px solid #4c4a3f;
+  background:#161c22;image-rendering:pixelated;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+section{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{background:#242b2b;color:inherit;border:1px solid #777266;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#4a3827;border-color:#ebad69}
+#clue{color:#f0d0a6}
+small{color:#b8bdba}
+</style>
+<style>
+select{max-width:100%;background:#242b2b;color:inherit;border:1px solid #777266;padding:8px;font:inherit}
+#map-actions:empty{display:none}
+#map-actions button{font-size:.85rem;padding:5px 10px}
+.game-controls{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 0}
+.game-controls section{margin:0;gap:4px}
+.game-controls button,.game-controls summary{font-size:.86rem;padding:4px 8px}
+.game-controls button{border-color:#555247}
+#scene-shortcuts summary{cursor:pointer;color:#c4b89f}
+#scene-shortcuts[open] #map-actions{position:absolute;z-index:2;right:0;bottom:calc(100% + 8px);
+  width:min(19rem,78vw);max-height:44vh;overflow:auto;display:grid;margin:0;padding:7px;gap:4px;
+  background:#1d2122;border:1px solid #726550;box-shadow:0 4px 20px #0008}
+#scene-shortcuts #map-actions button{text-align:left}
+#clue{min-height:0;margin:.3rem 0;font-size:.9rem}
+.viewport{position:relative}
+#target-label{position:absolute;z-index:1;pointer-events:none;max-width:min(20rem,75%);padding:4px 8px;
+  background:#171516ed;color:#fae6c4;border:1px solid #857044;font-size:.84rem}
+header{margin-bottom:6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:.9rem}
+#location-name{font-weight:600;line-height:1.25}
+#clock{color:#f6c282;font-variant-numeric:tabular-nums}
+#story{margin:auto auto min(7vh,38px);width:min(730px,94vw);max-height:70vh;overflow:auto;
+  color:#f1e4cb;background:#1d1d20;border:1px solid #927054;padding:20px 23px;box-shadow:0 8px 48px #0a090ab0}
+#story::backdrop{background:#10101758}
+#story h2{font:1.65rem Georgia,serif;margin:0 0 .5rem;color:#efc291}
+#story-text{max-height:31vh;overflow:auto;padding-right:.5rem}
+#story-text p{margin:0 0 .58rem}
+#story[data-mode="dialogue"]{width:min(980px,calc(100vw - 20px));background:transparent;border:0;
+  box-shadow:none;margin:auto auto 10px;padding:0;max-height:calc(100dvh - 20px)}
+#story[data-mode="dialogue"]::backdrop{background:transparent}
+#story[data-mode="dialogue"] .story-card{display:flex;gap:14px;min-height:150px;padding:12px;
+  border:2px solid #c79e52;border-radius:8px;background:rgba(18,15,13,.95);box-shadow:0 3px 8px #0008}
+#story[data-mode="dialogue"] #story-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.story-content{flex:1;min-width:0}
+#story-portrait{width:112px;height:112px;object-fit:cover;image-rendering:pixelated;border:2px solid #735c33;border-radius:4px}
+#story-closeup{display:block;margin:0 auto 8px;max-width:98%;max-height:43dvh;object-fit:contain;
+  image-rendering:pixelated;background:#191512;border:2px solid #c79e52;border-radius:5px}
+#story-portrait[hidden],#story-closeup[hidden],#story-speaker[hidden],#story-next[hidden]{display:none}
+#story-speaker{color:#f2cc80;font-weight:650;margin-bottom:6px}
+#story[data-mode="dialogue"] #story-text{font-size:17px;color:#f5edde;max-height:none;overflow:visible}
+#story-text .narration{color:#bdc4d6}
+#story[data-mode="dialogue"] #story-actions{display:grid;gap:4px;margin-top:6px}
+#story[data-mode="dialogue"] #story-actions:empty{display:none}
+#story[data-mode="dialogue"] #story-actions button{text-align:left;border:1px solid #625036;border-radius:3px;
+  background:#201b17;display:flex;align-items:baseline;gap:.6em}
+#story[data-mode="dialogue"] #story-actions button:hover,#story[data-mode="dialogue"] #story-actions button:focus-visible{background:#493722}
+.choice-number,#story-next{color:#c79e52}
+.choice-note{color:#cbb69b;margin-left:auto}
+.choice-note[data-late="true"]{color:#ffa64d}
+#story-next{display:block;margin-left:auto;background:transparent;border:0;padding:0 6px;font-size:14px}
+@media(max-width:560px){
+  #story-portrait{width:64px;height:64px}
+  #story[data-mode="dialogue"] #story-text{font-size:16px}
+  .choice-note{font-size:.78em}
+}
+button:disabled{opacity:.45;cursor:default}
+</style>
+<main>
+<header aria-label="Lieu et heure">
+<strong id="location-name">QG de SAVE</strong>
+<time id="clock">15 h 30</time>
+</header>
+<span id="objective" hidden></span>
+<div class="viewport">
+<canvas id="stage" aria-label="Maquette 3D du lieu"></canvas>
+<span id="target-label" hidden></span>
+</div>
+<div class="game-controls">
+<section aria-label="Envoyés de SAVE">
+<button data-agent="0" aria-pressed="true">1 Lucie</button>
+<button data-agent="1" aria-pressed="false">2 Yvon</button>
+<button data-agent="2" aria-pressed="false">3 Dominique</button>
+<button data-agent="3" aria-pressed="false">4 Patrice</button>
+</section>
+<section aria-label="Formation des Envoyés">
+<button data-formation="file" aria-pressed="true">En file</button>
+<button data-formation="box" aria-pressed="false">Deux par deux</button>
+<button data-formation="diamond" aria-pressed="false">Losange</button>
+</section>
+<section aria-label="Commandes">
+<button data-clue="clock" aria-pressed="false">Horloge</button>
+<button data-clue="drawing" aria-pressed="false">Dessin d’Élodie</button>
+<button data-clue="bag" aria-pressed="false">Sac</button>
+<button id="inspect-door">Porte du pensionnat</button>
+<button id="journal">Carnet de SAVE</button>
+<button id="wait">Attendre 15 min</button>
+<button id="reset">Réinitialiser la vue</button>
+</section>
+<details id="scene-shortcuts">
+<summary>Interactions</summary>
+<section id="map-actions" aria-label="Passages et indices du lieu"></section>
+</details>
+</div>
+<p id="clue" role="status">Trois indices attendent les Envoyés de SAVE.</p>
+<small>Clique au sol pour marcher, sur un Envoyé pour le choisir ou sur un indice pour l’examiner. Glisse pour tourner la maquette.</small>
+</main>
+<dialog id="story" aria-labelledby="story-title">
+<h2 id="story-title"></h2>
+<img id="story-closeup" hidden alt="">
+<div class="story-card">
+<img id="story-portrait" hidden alt="">
+<div class="story-content">
+<div id="story-speaker" hidden></div>
+<div id="story-text" aria-live="polite"></div>
+<section id="story-actions" aria-label="Choix"></section>
+<button type="button" id="story-next" aria-label="Avancer" hidden>▼</button>
+</div>
+</div>
+</dialog>
+<script defer src="game.bundle.js"></script>
+</html>

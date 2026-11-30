@@ -1,0 +1,16 @@
+# dépendances (se réinstallent avec « npm install »)
+node_modules/
+
+# secrets : ne jamais publier
+.env
+.env.*
+*.pem
+api.key
+*ed25519*
+
+# résultats de tests et fichiers temporaires
+test-results/
+playwright-report/
+*.log
+Thumbs.db
+.DS_Store
